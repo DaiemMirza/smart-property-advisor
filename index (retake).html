@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Property Price Estimator</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+        <style>
+            :root {
+                --navy: #16233F;
+                --navy-light: #223256;
+                --gold: #B08B3F;
+                --gold-dark: #8F6F2E;
+                --gold-darker: #735820;
+                --paper: #F6F5F2;
+                --ink: #2A2E35;
+                --muted: #6B7280;
+                --success: #1F7A5C;
+                --error: #B3261E;
+            }
+            * { box-sizing: border-box; }
+            body {
+                font-family: 'Inter', Arial, sans-serif;
+                background-color: var(--paper);
+                margin: 0;
+                color: var(--ink);
+            }
+            .hero {
+                background: linear-gradient(160deg, var(--navy) 0%, var(--navy-light) 100%);
+                padding: 56px 20px 90px;
+                text-align: center;
+            }
+            .hero h1 {
+                font-family: 'Fraunces', serif;
+                font-weight: 600;
+                color: #fff;
+                font-size: 2em;
+                margin: 14px 0 8px;
+                letter-spacing: 0.2px;
+            }
+            .hero p {
+                color: #C7CEDD;
+                max-width: 380px;
+                margin: 0 auto;
+                font-size: 0.95em;
+                line-height: 1.5;
+            }
+
+            
+            .card {
+                background: #fff;
+                padding: 28px 26px 30px;
+                border-radius: 12px;
+                width: calc(100% - 32px);
+                max-width: 460px;
+                margin: 0 auto;
+                box-shadow: 0 12px 30px rgba(22, 35, 63, 0.18);
+                position: relative;
+                text-align: left;
+            }
+           
+            .view { margin-top: -56px; }
+            .card + .card { margin-top: 20px; }
+            
+            #page-form .card { max-width: 900px; }
+            .field-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+                gap: 0 20px;
+            }
+            .card h2 {
+                font-family: 'Fraunces', serif;
+                font-weight: 600;
+                font-size: 1.3em;
+                margin: 0 0 6px;
+                color: var(--navy);
+            }
+
+            label {
+                display: block;
+                font-size: 0.8em;
+                font-weight: 600;
+                color: var(--muted);
+                text-transform: uppercase;
+                letter-spacing: 0.4px;
+            }
+            select, input {
+                width: 100%;
+                padding: 10px 12px;
+                margin: 6px 0 16px;
+                border: 1px solid #DADDE3;
+                border-radius: 6px;
+                font-size: 0.95em;
+                font-family: 'Inter', Arial, sans-serif;
+                color: var(--ink);
+                background: #fff;
+            }
+            select:focus, input:focus, button:focus-visible, summary:focus-visible {
+                outline: 2px solid var(--gold);
+                outline-offset: 1px;
+                border-color: var(--gold);
+            }
+            fieldset {
+                border: 1px solid #DADDE3;
+                border-radius: 8px;
+                padding: 4px 14px 0;
+                margin: 0 0 16px;
+            }
+            legend {
+                font-size: 0.8em;
+                font-weight: 600;
+                color: var(--muted);
+                text-transform: uppercase;
+                letter-spacing: 0.4px;
+                padding: 0 6px;
+            }
+            /* Three small inputs side by side; they wrap onto new rows on narrow screens. */
+            .mortgage-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+                gap: 0 12px;
+            }
+
+            
+            button {
+                width: 100%;
+                background-color: var(--gold-dark);
+                color: #fff;
+                border: none;
+                padding: 13px 20px;
+                border-radius: 6px;
+                cursor: pointer;
+                font-size: 0.95em;
+                font-weight: 600;
+                letter-spacing: 0.2px;
+                transition: background-color 0.15s ease;
+            }
+            button:hover { background-color: var(--gold-darker); }
+
+            
+            #result:not(:empty) {
+                margin-top: 20px;
+                padding: 14px 16px;
+                background: #FDECEA;
+                border-left: 3px solid var(--error);
+                border-radius: 4px;
+                font-size: 0.9em;
+                color: var(--error);
+                font-weight: 600;
+            }
+            #result ul { margin: 0; padding-left: 18px; }
+
+            
+            .summary {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+                gap: 10px 16px;
+                margin: 14px 0 0;
+                padding: 14px 16px;
+                background: var(--paper);
+                border-radius: 8px;
+            }
+            .summary dt {
+                font-size: 0.7em;
+                font-weight: 600;
+                color: var(--muted);
+                text-transform: uppercase;
+                letter-spacing: 0.4px;
+            }
+            .summary dd { margin: 2px 0 0; font-size: 0.9em; font-weight: 600; color: var(--ink); }
+            #priceBox {
+                text-align: center;
+                margin: 22px 0 6px;
+                padding: 20px 16px;
+                background: #F0F6F3;
+                border-left: 3px solid var(--success);
+                border-radius: 4px;
+            }
+            #priceBox .label {
+                font-size: 0.8em;
+                font-weight: 600;
+                color: var(--muted);
+                text-transform: uppercase;
+                letter-spacing: 0.4px;
+            }
+            #priceBox .amount {
+                font-family: 'Fraunces', serif;
+                font-size: 2.2em;
+                font-weight: 600;
+                color: var(--success);
+                margin: 4px 0;
+            }
+            #priceBox .for { font-size: 0.85em; color: var(--muted); }
+            .button-link {
+                display: block;
+                text-align: center;
+                text-decoration: none;
+                margin-top: 18px;
+                padding: 12px 20px;
+                border-radius: 6px;
+                border: 2px solid var(--gold-dark);
+                color: var(--gold-dark);
+                font-size: 0.95em;
+                font-weight: 600;
+            }
+            .button-link:hover { background: var(--gold-dark); color: #fff; }
+            a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+            #breakdown {
+                margin-top: 14px;
+                background: var(--paper);
+                border-radius: 8px;
+                padding: 14px 16px;
+                font-size: 0.88em;
+            }
+            table { width: 100%; border-collapse: collapse; }
+            #breakdown tr, #compareTable tr { border-bottom: 1px solid #E6E4DD; }
+            #breakdown tr:last-child, #compareTable tr:last-child { border-bottom: none; }
+            #breakdown td { padding: 7px 0; color: var(--muted); }
+            td.value { text-align: right; font-weight: 600; color: var(--ink); white-space: nowrap; }
+            #dutyNote {
+                font-size: 0.8em;
+                color: var(--muted);
+                line-height: 1.5;
+                margin: 10px 0 0;
+            }
+
+            details { margin-top: 14px; }
+            summary {
+                cursor: pointer;
+                font-size: 0.85em;
+                font-weight: 600;
+                color: var(--gold-dark);
+            }
+            summary:hover { color: var(--navy); }
+            details p {
+                font-size: 0.85em;
+                color: var(--muted);
+                line-height: 1.5;
+                margin: 8px 0 0;
+            }
+
+            #compareTable { font-size: 0.85em; margin-top: 8px; }
+            #compareTable th {
+                text-align: left;
+                font-size: 0.8em;
+                color: var(--muted);
+                font-weight: 600;
+                padding: 6px 0;
+                border-bottom: 1px solid #DADDE3;
+            }
+            #compareTable th.num, #compareTable td.num { text-align: right; }
+            #compareTable td { padding: 6px 0; color: var(--ink); }
+            #compareTable tr.selected td {
+                font-weight: 700;
+                color: var(--navy);
+                background: #F6EFDD;
+            }
+
+            footer {
+                max-width: 460px;
+                margin: 18px auto 50px;
+                font-size: 0.8em;
+                color: var(--muted);
+                text-align: center;
+                padding: 0 20px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="hero">
+            <h1>Property Price Estimator</h1>
+            <p>Estimate a fair property price and understand the real costs involved, based on area, property type, bedrooms and bathrooms.</p>
+        </div>
+
+        <div id="page-form" class="view">
+        <main class="card">
+            <h2>Property details</h2>
+            <div id="estimatorForm" role="group" aria-label="Property details">
+                <div class="field-grid">
+                    <div>
+                        <label for="location">Select Area</label>
+                        <select id="location"></select>
+                    </div>
+                    <div>
+                        <label for="type">Property Type</label>
+                        <select id="type">
+                            <option value="flat">Flat</option>
+                            <option value="terraced">Terraced</option>
+                            <option value="semi-detached">Semi-Detached</option>
+                            <option value="detached">Detached</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="bedrooms">Bedrooms (1 to 6)</label>
+                        <input type="number" id="bedrooms" min="1" max="6" step="1" value="2">
+                    </div>
+                    <div>
+                        <label for="bathrooms">Bathrooms (1 to 4)</label>
+                        <input type="number" id="bathrooms" min="1" max="4" step="1" value="1">
+                    </div>
+                </div>
+
+                <fieldset>
+                    <legend>Mortgage assumptions</legend>
+                    <div class="mortgage-grid">
+                        <div>
+                            <label for="deposit">Deposit (%)</label>
+                            <input type="number" id="deposit" min="5" max="50" step="1" value="10">
+                        </div>
+                        <div>
+                            <label for="rate">Interest (%)</label>
+                            <input type="number" id="rate" min="0" max="15" step="0.1" value="4.5">
+                        </div>
+                        <div>
+                            <label for="term">Term (years)</label>
+                            <input type="number" id="term" min="5" max="40" step="1" value="25">
+                        </div>
+                    </div>
+                </fieldset>
+
+                <button type="button" id="estimateBtn">Value Property</button>
+            </div>
+
+            
+            <div id="result" role="alert"></div>
+        </main>
+        </div>
+
+        
+        <div id="page-results" class="view" hidden>
+        <main class="card">
+            <h2>Your valuation</h2>
+            <dl class="summary" id="summary"></dl>
+
+            <div id="priceBox">
+                <div class="label">Estimated fair price</div>
+                <div class="amount" id="bd-headline"></div>
+                <div class="for" id="bd-for"></div>
+            </div>
+
+            <div id="breakdown">
+                <table>
+                    <tr><td>Estimated fair price</td><td class="value" id="bd-price"></td></tr>
+                    <tr><td id="bd-deposit-label">Deposit</td><td class="value" id="bd-deposit"></td></tr>
+                    <tr><td>Estimated Stamp Duty (first-time buyer)</td><td class="value" id="bd-stampduty"></td></tr>
+                    <tr><td>Approx. mortgage needed</td><td class="value" id="bd-mortgage"></td></tr>
+                    <tr><td>Estimated monthly repayment</td><td class="value" id="bd-monthly"></td></tr>
+                </table>
+                <p id="dutyNote"></p>
+            </div>
+
+            <a class="button-link" href="#estimate">&larr; Edit details</a>
+        </main>
+
+        <section class="card">
+            <h2>Compare with other areas</h2>
+            <details id="compare" open>
+                <summary>Show all areas</summary>
+                <p>The same type of property with the same bedrooms and bathrooms in every area, highest price first.</p>
+                <table id="compareTable">
+                    <thead>
+                        <tr><th>Area</th><th class="num">Price</th></tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </details>
+        </section>
+
+        <section class="card">
+            <h2>Understanding the costs</h2>
+            <details>
+                <summary>What is stamp duty?</summary>
+                <p>Stamp Duty Land Tax is a tax paid when you buy a home in England. First-time buyers pay nothing up to £300,000 and 5% on the part between £300,000 and £500,000. Above £500,000 the relief is lost and the standard rates apply instead.</p>
+            </details>
+            <details>
+                <summary>How big a deposit do I need?</summary>
+                <p>Lenders commonly ask for at least 5% of the price. A bigger deposit means a smaller mortgage, lower monthly payments and often a better interest rate.</p>
+            </details>
+            <details>
+                <summary>What costs does this tool leave out?</summary>
+                <p>Legal (conveyancing) fees, a survey, mortgage arrangement fees, buildings insurance and moving costs. Budget for these on top of the deposit and stamp duty.</p>
+            </details>
+        </section>
+        </div>
+
+        <footer>Estimates are indicative only and based on illustrative average area data, not a live valuation of a specific property. Stamp duty assumes a single home bought in England; check current rates on GOV.UK before relying on them.</footer>
+
+        <script>
+           
+            const areas = [
+                { id: "London-Zone1", city: "London", name: "Zone 1", price: 850000 },
+                { id: "London-Zone2", city: "London", name: "Zone 2", price: 650000 },
+                { id: "London-Zone3", city: "London", name: "Zone 3", price: 520000 },
+                { id: "London-Zone4", city: "London", name: "Zone 4", price: 460000 },
+                { id: "London-Zone5", city: "London", name: "Zone 5", price: 420000 },
+                { id: "London-Zone6", city: "London", name: "Zone 6", price: 390000 },
+                { id: "London-Zone7", city: "London", name: "Zone 7", price: 370000 },
+                { id: "London-Zone8", city: "London", name: "Zone 8", price: 355000 },
+                { id: "London-Zone9", city: "London", name: "Zone 9", price: 340000 },
+
+                { id: "Manchester-CityCentre", city: "Manchester", name: "City Centre", price: 290000 },
+                { id: "Manchester-Didsbury", city: "Manchester", name: "Didsbury", price: 340000 },
+                { id: "Manchester-Salford", city: "Manchester", name: "Salford", price: 230000 },
+
+                { id: "Birmingham-CityCentre", city: "Birmingham", name: "City Centre", price: 260000 },
+                { id: "Birmingham-Edgbaston", city: "Birmingham", name: "Edgbaston", price: 300000 },
+                { id: "Birmingham-Solihull", city: "Birmingham", name: "Solihull", price: 340000 },
+
+                { id: "Leeds-CityCentre", city: "Leeds", name: "City Centre", price: 250000 },
+                { id: "Leeds-Headingley", city: "Leeds", name: "Headingley", price: 270000 },
+
+                { id: "Liverpool-CityCentre", city: "Liverpool", name: "City Centre", price: 210000 },
+                { id: "Liverpool-Woolton", city: "Liverpool", name: "Woolton", price: 260000 }
+            ];
+
+            
+            const typeMultiplier = {
+                "flat": 0.8,
+                "terraced": 0.9,
+                "semi-detached": 1.0,
+                "detached": 1.25
+            };
+
+            
+            const BASELINE_BEDROOMS = 2;
+            const BEDROOM_STEP = 0.10;
+           
+            const BASELINE_BATHROOMS = 1;
+            const BATHROOM_STEP = 0.05;
+
+           
+            const STANDARD_BANDS = [
+                { upTo: 125000, rate: 0.00 },
+                { upTo: 250000, rate: 0.02 },
+                { upTo: 925000, rate: 0.05 },
+                { upTo: 1500000, rate: 0.10 },
+                { upTo: Infinity, rate: 0.12 }
+            ];
+            
+            const FIRST_TIME_BUYER_BANDS = [
+                { upTo: 300000, rate: 0.00 },
+                { upTo: 500000, rate: 0.05 }
+            ];
+            const FIRST_TIME_BUYER_LIMIT = 500000;
+
+            
+            function calculateBandedTax(price, bands) {
+                let tax = 0;
+                let bandStart = 0;
+                for (const band of bands) {
+                    if (price > bandStart) {
+                        const amountInBand = Math.min(price, band.upTo) - bandStart;
+                        tax += amountInBand * band.rate;
+                    }
+                    bandStart = band.upTo;
+                }
+                return tax;
+            }
+
+            function estimateStampDuty(price) {
+                if (price <= FIRST_TIME_BUYER_LIMIT) {
+                    return calculateBandedTax(price, FIRST_TIME_BUYER_BANDS);
+                }
+                return calculateBandedTax(price, STANDARD_BANDS);
+            }
+
+            function calculatePrice(areaId, type, bedrooms, bathrooms = BASELINE_BATHROOMS) {
+                const area = areas.find(a => a.id === areaId);
+                const bedroomFactor = 1 + (bedrooms - BASELINE_BEDROOMS) * BEDROOM_STEP;
+                const bathroomFactor = 1 + (bathrooms - BASELINE_BATHROOMS) * BATHROOM_STEP;
+                return Math.round(area.price * typeMultiplier[type] * bedroomFactor * bathroomFactor);
+            }
+
+            
+            function calculateMonthlyPayment(loan, annualRatePercent, years) {
+                const months = years * 12;
+                const monthlyRate = annualRatePercent / 100 / 12;
+                if (monthlyRate === 0) return loan / months;
+                return loan * monthlyRate / (1 - Math.pow(1 + monthlyRate, -months));
+            }
+
+            function formatGBP(amount) {
+                return "£" + Math.round(amount).toLocaleString("en-GB");
+            }
+
+            
+            function readNumber(id, min, max, wholeNumber) {
+                const raw = document.getElementById(id).value.trim();
+                const value = Number(raw);
+                if (raw === "" || Number.isNaN(value)) return null;
+                if (value < min || value > max) return null;
+                if (wholeNumber && !Number.isInteger(value)) return null;
+                return value;
+            }
+
+            function showErrors(messages) {
+                const result = document.getElementById("result");
+                result.className = "error";
+                result.innerHTML = "";
+                const list = document.createElement("ul");
+                messages.forEach(message => {
+                    const item = document.createElement("li");
+                    item.textContent = message;
+                    list.appendChild(item);
+                });
+                result.appendChild(list);
+            }
+
+            
+            function estimatePrice() {
+                const areaId = document.getElementById("location").value;
+                const type = document.getElementById("type").value;
+                const bedrooms = readNumber("bedrooms", 1, 6, true);
+                const bathrooms = readNumber("bathrooms", 1, 4, true);
+                const depositPercent = readNumber("deposit", 5, 50, false);
+                const rate = readNumber("rate", 0, 15, false);
+                const term = readNumber("term", 5, 40, true);
+
+                
+                const errors = [];
+                if (bedrooms === null) errors.push("Bedrooms: enter a whole number from 1 to 6.");
+                if (bathrooms === null) errors.push("Bathrooms: enter a whole number from 1 to 4.");
+                if (depositPercent === null) errors.push("Deposit: enter a percentage from 5 to 50.");
+                if (rate === null) errors.push("Interest: enter a rate from 0 to 15.");
+                if (term === null) errors.push("Term: enter a whole number of years from 5 to 40.");
+                if (errors.length > 0) {
+                    showErrors(errors);
+                    return;
+                }
+
+                const price = calculatePrice(areaId, type, bedrooms, bathrooms);
+                const deposit = Math.round(price * depositPercent / 100);
+                const mortgage = price - deposit;
+                const stampDuty = Math.round(estimateStampDuty(price));
+                const monthly = calculateMonthlyPayment(mortgage, rate, term);
+
+               
+                const result = document.getElementById("result");
+                result.className = "";
+                result.textContent = "";
+
+                fillSummary(areaId, type, bedrooms, bathrooms, depositPercent, rate, term);
+                document.getElementById("bd-headline").textContent = formatGBP(price);
+                document.getElementById("bd-for").textContent =
+                    bedrooms + " bedroom, " + bathrooms + (bathrooms === 1 ? " bathroom " : " bathrooms ") + typeLabel(type).toLowerCase() + " in " + areaLabel(areaId);
+
+                document.getElementById("bd-price").textContent = formatGBP(price);
+                document.getElementById("bd-deposit-label").textContent = "Deposit (" + depositPercent + "%)";
+                document.getElementById("bd-deposit").textContent = formatGBP(deposit);
+                document.getElementById("bd-stampduty").textContent = formatGBP(stampDuty);
+                document.getElementById("bd-mortgage").textContent = formatGBP(mortgage);
+                document.getElementById("bd-monthly").textContent = formatGBP(monthly) + " / month";
+
+                document.getElementById("dutyNote").textContent = price <= FIRST_TIME_BUYER_LIMIT
+                    ? "First-time buyer relief applies: no stamp duty up to £300,000, then 5% up to £500,000."
+                    : "First-time buyer relief is not available above £500,000, so standard stamp duty rates have been used.";
+
+                showComparison(areaId, type, bedrooms, bathrooms);
+
+                
+                hasResult = true;
+                window.location.hash = "results";
+                showView(); 
+            }
+
+            
+            function areaLabel(areaId) {
+                const area = areas.find(a => a.id === areaId);
+                return area.city + " " + area.name;
+            }
+            function typeLabel(type) {
+                return document.querySelector('#type option[value="' + type + '"]').textContent;
+            }
+
+            
+            function fillSummary(areaId, type, bedrooms, bathrooms, depositPercent, rate, term) {
+                const items = [
+                    ["Area", areaLabel(areaId)],
+                    ["Property type", typeLabel(type)],
+                    ["Bedrooms", String(bedrooms)],
+                    ["Bathrooms", String(bathrooms)],
+                    ["Deposit", depositPercent + "%"],
+                    ["Interest", rate + "%"],
+                    ["Term", term + " years"]
+                ];
+                const list = document.getElementById("summary");
+                list.innerHTML = "";
+                items.forEach(item => {
+                    const box = document.createElement("div");
+                    const dt = document.createElement("dt");
+                    dt.textContent = item[0];
+                    const dd = document.createElement("dd");
+                    dd.textContent = item[1];
+                    box.appendChild(dt);
+                    box.appendChild(dd);
+                    list.appendChild(box);
+                });
+            }
+
+            
+            function showComparison(selectedId, type, bedrooms, bathrooms) {
+                const rows = areas
+                    .map(area => ({ area: area, price: calculatePrice(area.id, type, bedrooms, bathrooms) }))
+                    .sort((a, b) => b.price - a.price);
+
+                const body = document.querySelector("#compareTable tbody");
+                body.innerHTML = "";
+                rows.forEach(row => {
+                    const tr = document.createElement("tr");
+                    if (row.area.id === selectedId) tr.className = "selected";
+
+                    const nameCell = document.createElement("td");
+                    nameCell.textContent = row.area.city + " " + row.area.name;
+
+                    const priceCell = document.createElement("td");
+                    priceCell.className = "num";
+                    priceCell.textContent = formatGBP(row.price);
+
+                    tr.appendChild(nameCell);
+                    tr.appendChild(priceCell);
+                    body.appendChild(tr);
+                });
+
+            }
+
+            
+            let hasResult = false;
+
+            function showView() {
+                const showResults = window.location.hash === "#results" && hasResult;
+                document.getElementById("page-form").hidden = showResults;
+                document.getElementById("page-results").hidden = !showResults;
+                document.title = showResults
+                    ? "Your Valuation | Property Price Estimator"
+                    : "Property Price Estimator";
+                window.scrollTo(0, 0);
+            }
+
+           
+            function buildAreaSelect() {
+                const select = document.getElementById("location");
+                const groups = {};
+                areas.forEach(area => {
+                    if (!groups[area.city]) {
+                        const group = document.createElement("optgroup");
+                        group.label = area.city === "London" ? "London (by Zone)" : area.city;
+                        select.appendChild(group);
+                        groups[area.city] = group;
+                    }
+                    const option = document.createElement("option");
+                    option.value = area.id;
+                    option.textContent = area.name;
+                    groups[area.city].appendChild(option);
+                });
+            }
+
+            buildAreaSelect();
+            window.addEventListener("hashchange", showView);
+            showView();
+
+            document.getElementById("estimateBtn").addEventListener("click", estimatePrice);
+
+          
+            document.getElementById("estimatorForm").addEventListener("keydown", function (event) {
+                if (event.key === "Enter" && event.target.tagName === "INPUT") {
+                    estimatePrice();
+                }
+            });
+        </script>
+    </body>
+</html>
